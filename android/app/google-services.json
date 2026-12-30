@@ -1,1 +1,29 @@
-
+{
+  "project_info": {
+    "project_number": "315172884881",
+    "project_id": "fazoura-5310c",
+    "storage_bucket": "fazoura-5310c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:315172884881:android:cc4649f3db8acd9ef04a30",
+        "android_client_info": {
+          "package_name": "com.mohamed.fazoura"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-76zSyRNTaPCmjLo0sm5_tFRWwcG7Mms"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
