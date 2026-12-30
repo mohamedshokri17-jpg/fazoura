@@ -465,7 +465,7 @@ class _FazouraGameScreenState extends State<FazouraGameScreen> {
                         crossAxisCount: 6,
                         crossAxisSpacing: 8,
                         mainAxisSpacing: 8,
-                      )
+                      ),
                       itemBuilder: (context, index) {
                         bool isUsed = selectedSourceIndices.contains(index);
                         return GestureDetector(
