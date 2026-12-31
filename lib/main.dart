@@ -2442,7 +2442,139 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
                   ),
                 ],
               ),
+          stream: FirebaseFirestore.instance.collection('riddles').snapshots(),
+                    builder: (context, snap) {
+                      if (!snap.hasData) return const SizedBox();
+                      return Column(
+                        children: snap.data!.docs.map((doc) {
+                          final d = doc.data() as Map<String, dynamic>;
+                          return ListTile(
+                            title: Text(d['question']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+                            subtitle: Text('${d['category']} • ${d['difficulty'] ?? 'سهل'}'),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.redAccent),
+                              onPressed: () => doc.reference.delete(),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ],
+              ),
               StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance.collection('players').orderBy('level', descending: true).snapshots(),
+                builder: (context, snap) {
+                  if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+                  final docs = snap.data!.docs;
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(14),
+                    itemCount: docs.length,
+                    itemBuilder: (context, i) {
+                      final p = docs[i].data() as Map<String, dynamic>;
+                      final pName = p['name']?.toString() ?? 'لاعب';
+                      return Card(
+                        color: const Color(0xFF1E3A4C),
+                        child: ListTile(
+                          title: Text(pName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                          subtitle: Text('المرحلة: ${(p['level'] ?? 0) + 1}'),
+                          trailing: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFB300), foregroundColor: Colors.black),
+                            onPressed: () => _sendPrivateGift(docs[i].id, pName),
+                            icon: const Icon(Icons.send, size: 16),
+                            label: const Text('رسالة / هدية'),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  TextField(controller: _tickerController, decoration: const InputDecoration(labelText: 'نص الشريط الإخباري العلوي 📢')),
+                  ElevatedButton(
+                    onPressed: () async {
+                      await FirebaseFirestore.instance.collection('app_config').doc('settings').set({'news_ticker': _tickerController.text.trim()}, SetOptions(merge: true));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث الشريط الإخباري!')));
+                    },
+                    child: const Text('تحديث الشريط الإخباري'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(controller: _pinnedChatController, decoration: const InputDecoration(labelText: 'رسالة مثبتة باسم القائد في الدردشة 👑')),
+                  ElevatedButton(
+                    onPressed: () async {
+                      await FirebaseFirestore.instance.collection('app_config').doc('settings').set({'pinned_chat': _pinnedChatController.text.trim()}, SetOptions(merge: true));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تثبيت رسالة القائد في الدردشة!')));
+                    },
+                    child: const Text('نشر الرسالة المثبتة'),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+                          onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'chat_locked': true}, SetOptions(merge: true)),
+                          child: const Text('إغلاق الدردشة 🔒'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                          onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'chat_locked': false}, SetOptions(merge: true)),
+                          child: const Text('فتح الدردشة 🔓'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+                          onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'maintenance_mode': true}, SetOptions(merge: true)),
+                          child: const Text('تشغيل وضع الصيانة 🛠️'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.teal),
+                          onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'maintenance_mode': false}, SetOptions(merge: true)),
+                          child: const Text('إيقاف الصيانة ✅'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 24),
+                  TextField(controller: _newPinController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'تغيير الرقم السري للقائد 🔑')),
+                  ElevatedButton(
+                    onPressed: () async {
+                      final p = _newPinController.text.trim();
+                      if (p.length < 4) return;
+                      await FirebaseFirestore.instance.collection('app_config').doc('settings').set({'admin_pin': p}, SetOptions(merge: true));
+                      _newPinController.clear();
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تغيير الرقم السري بنجاح!')));
+                    },
+                    child: const Text('حفظ الرقم السري الجديد'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const List<Map<String, dynamic>> kidsAnimalsList = [
+              
+           
              
   {'ar': 'أسد', 'en': 'Lion', 'letter': 'أ', 'emoji': '🦁', 'sound': 'زئير الأسد.. ووووواااااع!', 'fact': 'الأسد هو ملك الغابة القوي ويعيش مع عائلته في مجموعات.', 'color': Color(0xFFFF8F00)},
   {'ar': 'بطة', 'en': 'Duck', 'letter': 'ب', 'emoji': '🦆', 'sound': 'صوت البطة.. كواك كواك!', 'fact': 'البطة تحب السباحة في البحيرة وتملك قدمين تساعدانها على العوم.', 'color': Color(0xFFFBC02D)},
@@ -3082,7 +3214,7 @@ class _KidsColoringScreenState extends State<KidsColoringScreen> {
     );
   }
 }
-                }               
+                             
                  class KidsLettersNumbersScreen extends StatefulWidget {
   const KidsLettersNumbersScreen({super.key});
 
