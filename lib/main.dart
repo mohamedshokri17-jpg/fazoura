@@ -2268,7 +2268,182 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
                   'timestamp': FieldValue.serverTimestamp(),
                 });
                 if (mounted) {
-                  const List<Map<String, dynamic>> kidsAnimalsList = [
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم إرسال الرسالة والهدية (+$amount) إلى $playerName بنجاح!')));
+                }
+              },
+              child: const Text('إرسال الآن 🚀'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('غرفة قيادة القائد 👑 (صلاحيات ∞)'),
+          backgroundColor: const Color(0xFF0F2027),
+          bottom: const TabBar(
+            isScrollable: true,
+            indicatorColor: Color(0xFFFFB300),
+            tabs: [
+              Tab(text: 'الهدايا والمكافآت 🧈'),
+              Tab(text: 'الأقسام والفوازير ✍️'),
+              Tab(text: 'اللاعبون والبريد 👥'),
+              Tab(text: 'الدردشة والإعدادات ⚙️'),
+            ],
+          ),
+        ),
+        body: Container(
+          decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF0F2027), Color(0xFF203A43)])),
+          child: TabBarView(
+            children: [
+              ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const Text('إطلاق هدايا فاخرة لجميع اللاعبين (رصيدك ∞):', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFFFB300))),
+                  const SizedBox(height: 12),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00BFA5), foregroundColor: Colors.black, padding: const EdgeInsets.all(14)),
+                    onPressed: () => _sendLuxuryGiftToAll('كيس ذهب ملكي 💰', 150),
+                    icon: const Icon(Icons.monetization_on),
+                    label: const Text('إرسال كيس ذهب (+150 عملة) للجميع 💰'),
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFB300), foregroundColor: Colors.black, padding: const EdgeInsets.all(14)),
+                    onPressed: () => _sendLuxuryGiftToAll('سبيكة ذهب خالص 🧈✨', 500),
+                    icon: const Icon(Icons.workspace_premium),
+                    label: const Text('إرسال سبيكة ذهب (+500 عملة) للجميع 🧈'),
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE76F51), foregroundColor: Colors.white, padding: const EdgeInsets.all(14)),
+                    onPressed: () => _sendLuxuryGiftToAll('صندوق الكنز الأسطوري 🧰💎', 1000),
+                    icon: const Icon(Icons.redeem),
+                    label: const Text('إرسال صندوق كنز (+1000 عملة) للجميع 🧰💎'),
+                  ),
+                  const Divider(height: 32),
+                  const Text('توزيع جوائز أبطال المتصدرين (الأول والثاني والثالث):', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1E3A4C), foregroundColor: const Color(0xFFFFB300), padding: const EdgeInsets.all(14)),
+                    onPressed: () async {
+                      final top = await FirebaseFirestore.instance.collection('players').orderBy('level', descending: true).limit(3).get();
+                     final prizes =[1000,500,150];
+                      final titles = ['المركز الأول - صندوق كنز 🧰💎', 'المركز الثاني - سبيكة ذهب 🧈', 'المركز الثالث - كيس ذهب 💰'];
+                      for (int i = 0; i < top.docs.length; i++) {
+                        await FirebaseFirestore.instance.collection('player_mail').add({
+                          'toPlayerId': top.docs[i].id,
+                          'giftType': titles[i],
+                          'coins': prizes[i],
+                          'message': 'مبروك فوزك بـ ${titles[i]} في ترتيب أبطال فزورة!',
+                          'claimed': false,
+                          'timestamp': FieldValue.serverTimestamp(),
+                        });
+                      }
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال جوائز المراكز الثلاثة الأولى بنجاح! 🏆')));
+                      }
+                    },
+                    icon: const Icon(Icons.emoji_events),
+                    label: const Text('توزيع جوائز المراكز الثلاثة الأولى الآن 🏆'),
+                  ),
+                ],
+              ),
+              ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const Text('1. إضافة قسم جديد للعبة:', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF00BFA5))),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(child: TextField(controller: _catNameController, decoration: const InputDecoration(hintText: 'اسم القسم (مثلاً: سيارات، تاريخ)'))),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () async {
+                          final name = _catNameController.text.trim();
+                          if (name.isEmpty) return;
+                          await FirebaseFirestore.instance.collection('custom_categories').add({'name': name});
+                          _catNameController.clear();
+                          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم إضافة قسم "$name" بنجاح!')));
+                        },
+                        child: const Text('إضافة القسم ➕'),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 28),
+                  const Text('2. إضافة فزورة جديدة بمستوى صعوبة:', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFFFB300))),
+                  const SizedBox(height: 8),
+                  TextField(controller: _qController, decoration: const InputDecoration(labelText: 'نص الفزورة')),
+                  TextField(controller: _aController, decoration: const InputDecoration(labelText: 'الإجابة الصحيحة')),
+                  TextField(controller: _hController, decoration: const InputDecoration(labelText: 'التلميح / المعلومة')),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      DropdownButton<String>(
+                        value: _selectedCat,
+                        items: ['عامة', 'كورة', 'أمثال', 'دين', 'فنون'].map((e) => DropdownMenuItem(value: e, child: Text('القسم: $e'))).toList(),
+                        onChanged: (v) => setState(() => _selectedCat = v!),
+                      ),
+                      const SizedBox(width: 16),
+                      DropdownButton<String>(
+                        value: _selectedDiff,
+                        items: ['سهل', 'متوسط', 'صعب'].map((e) => DropdownMenuItem(value: e, child: Text('الصعوبة: $e'))).toList(),
+                        onChanged: (v) => setState(() => _selectedDiff = v!),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00BFA5), foregroundColor: Colors.black),
+                    onPressed: () async {
+                      if (_qController.text.trim().isEmpty || _aController.text.trim().isEmpty) return;
+                      await FirebaseFirestore.instance.collection('riddles').add({
+                        'question': _qController.text.trim(),
+                        'answer': _aController.text.trim(),
+                        'hint': _hController.text.trim().isEmpty ? 'فكّر جيداً' : _hController.text.trim(),
+                        'category': _selectedCat,
+                        'difficulty': _selectedDiff,
+                      });
+                      _qController.clear();
+                      _aController.clear();
+                      _hController.clear();
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نشر الفزورة فوراً لجميع اللاعبين! 🚀')));
+                    },
+                    icon: const Icon(Icons.publish),
+                    label: const Text('نشر الفزورة الآن'),
+                  ),
+                  const Divider(height: 28),
+                  const Text('3. الفوازير السحابية المنشورة (اضغط للحذف):', style: TextStyle(fontWeight: FontWeight.bold)),
+                  StreamBuilder<QuerySnapshot>(
+                    stream: FirebaseFirestore.instance.collection('riddles').snapshots(),
+                    builder: (context, snap) {
+                      if (!snap.hasData) return const SizedBox();
+                      return Column(
+                        children: snap.data!.docs.map((doc) {
+                          final d = doc.data() as Map<String, dynamic>;
+                          return ListTile(
+                            title: Text(d['question']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+                            subtitle: Text('${d['category']} • ${d['difficulty'] ?? 'سهل'}'),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.redAccent),
+                              onPressed: () => doc.reference.delete(),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ],
+              ),
+              StreamBuilder<QuerySnapshot>(
+             
   {'ar': 'أسد', 'en': 'Lion', 'letter': 'أ', 'emoji': '🦁', 'sound': 'زئير الأسد.. ووووواااااع!', 'fact': 'الأسد هو ملك الغابة القوي ويعيش مع عائلته في مجموعات.', 'color': Color(0xFFFF8F00)},
   {'ar': 'بطة', 'en': 'Duck', 'letter': 'ب', 'emoji': '🦆', 'sound': 'صوت البطة.. كواك كواك!', 'fact': 'البطة تحب السباحة في البحيرة وتملك قدمين تساعدانها على العوم.', 'color': Color(0xFFFBC02D)},
   {'ar': 'تمساح', 'en': 'Crocodile', 'letter': 'ت', 'emoji': '🐊', 'sound': 'صوت التمساح.. غررررر!', 'fact': 'التمساح يعيش في الأنهار ويملك فكاً قوياً وجلداً سميكاً.', 'color': Color(0xFF2E7D32)},
