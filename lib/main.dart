@@ -2607,7 +2607,7 @@ class KidsHubScreen extends StatelessWidget {
       {'title': 'تركيب الصور باللمس 🧩', 'sub': 'اسحب القطع المبعثرة بيدك وركّب صورة الحيوان', 'icon': Icons.extension, 'color': const Color(0xFF7E57C2), 'screen': KidsPuzzleScreen(animal: kidsAnimalsList[0])},
      {'title': 'دفتر التلوين السحري 🎨', 'sub': 'لوّن الحيوانات والأشكال بأجمل الألوان الزاهية', 'icon': Icons.brush, 'color': const Color(0xFFEC407A), 'screen': const KidsColoringScreen()},
       {'title': 'الحروف والأرقام مع الحيوانات 🔤', 'sub': 'تعلّم الحروف العربية والأرقام بالصوت والصورة', 'icon': Icons.abc, 'color': const Color(0xFF039BE5), 'screen': const KidsLettersNumbersScreen()},
-
+];
     return Scaffold(
       appBar: AppBar(title: const Text('ركن الأطفال التعليمي 🎈'), backgroundColor: const Color(0xFF0F2027)),
       body: Container(
