@@ -2444,7 +2444,7 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
                       if (p.length < 4) return;
                       await FirebaseFirestore.instance.collection('app_config').doc('settings').set({'admin_pin': p}, SetOptions(merge: true));
                       _newPinController.clear();
-                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تغيير الرقم السري!')));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text('تم تغيير الرقم السري!')));
                     },
                     child: const Text('حفظ الرقم السري'),
                   ),
