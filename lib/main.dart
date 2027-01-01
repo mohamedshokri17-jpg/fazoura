@@ -2280,7 +2280,7 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
     );
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 4,
@@ -2289,77 +2289,10 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
           title: const Text('غرفة قيادة القائد 👑 (صلاحيات ∞)'),
           backgroundColor: const Color(0xFF0F2027),
           bottom: const TabBar(
-            isScrollable: true,
-            indicatorColor: Color(0xFFFFB300),
-            tabs: [
-              Tab(text: 'الهدايا والمكافآت 🧈'),
-              Tab(text: 'الأقسام والفوازير ✍️'),
-              Tab(text: 'اللاعبون والبريد 👥'),
-              Tab(text: 'الدردشة والإعدادات ⚙️'),
-            ],
-          ),
-        ),
-        body: Container(
-          decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF0F2027), Color(0xFF203A43)])),
-          child: TabBarView(
-            children: [
-              ListView(
+        ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const Text('إطلاق هدايا فاخرة لجميع اللاعبين (رصيدك ∞):', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFFFB300))),
-                  const SizedBox(height: 12),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00BFA5), foregroundColor: Colors.black, padding: const EdgeInsets.all(14)),
-                    onPressed: () => _sendLuxuryGiftToAll('كيس ذهب ملكي 💰', 150),
-                    icon: const Icon(Icons.monetization_on),
-                    label: const Text('إرسال كيس ذهب (+150 عملة) للجميع 💰'),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFB300), foregroundColor: Colors.black, padding: const EdgeInsets.all(14)),
-                    onPressed: () => _sendLuxuryGiftToAll('سبيكة ذهب خالص 🧈✨', 500),
-                    icon: const Icon(Icons.workspace_premium),
-                    label: const Text('إرسال سبيكة ذهب (+500 عملة) للجميع 🧈'),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE76F51), foregroundColor: Colors.white, padding: const EdgeInsets.all(14)),
-                    onPressed: () => _sendLuxuryGiftToAll('صندوق الكنز الأسطوري 🧰💎', 1000),
-                    icon: const Icon(Icons.redeem),
-                    label: const Text('إرسال صندوق كنز (+1000 عملة) للجميع 🧰💎'),
-                  ),
-                  const Divider(height: 32),
-                  const Text('توزيع جوائز أبطال المتصدرين (الأول والثاني والثالث):', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1E3A4C), foregroundColor: const Color(0xFFFFB300), padding: const EdgeInsets.all(14)),
-                    onPressed: () async {
-                      final top = await FirebaseFirestore.instance.collection('players').orderBy('level', descending: true).limit(3).get();
-                     final prizes =[1000,500,150];
-                      final titles = ['المركز الأول - صندوق كنز 🧰💎', 'المركز الثاني - سبيكة ذهب 🧈', 'المركز الثالث - كيس ذهب 💰'];
-                      for (int i = 0; i < top.docs.length; i++) {
-                        await FirebaseFirestore.instance.collection('player_mail').add({
-                          'toPlayerId': top.docs[i].id,
-                          'giftType': titles[i],
-                          'coins': prizes[i],
-                          'message': 'مبروك فوزك بـ ${titles[i]} في ترتيب أبطال فزورة!',
-                          'claimed': false,
-                          'timestamp': FieldValue.serverTimestamp(),
-                        });
-                      }
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال جوائز المراكز الثلاثة الأولى بنجاح! 🏆')));
-                      }
-                    },
-                    icon: const Icon(Icons.emoji_events),
-                    label: const Text('توزيع جوائز المراكز الثلاثة الأولى الآن 🏆'),
-                  ),
-                ],
-              ),
-              ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  const Text('1. إضافة قسم جديد للعبة:', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF00BFA5))),
+                  const Text('1. إضافة قسم جديد:', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF00BFA5))),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -2371,14 +2304,14 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
                           if (name.isEmpty) return;
                           await FirebaseFirestore.instance.collection('custom_categories').add({'name': name});
                           _catNameController.clear();
-                          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم إضافة قسم "$name" بنجاح!')));
+                          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم إضافة قسم "$name"!')));
                         },
-                        child: const Text('إضافة القسم ➕'),
+                        child: const Text('إضافة ➕'),
                       ),
                     ],
                   ),
                   const Divider(height: 28),
-                  const Text('2. إضافة فزورة جديدة بمستوى صعوبة:', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFFFB300))),
+                  const Text('2. إضافة فزورة جديدة:', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFFFFB300))),
                   const SizedBox(height: 8),
                   TextField(controller: _qController, decoration: const InputDecoration(labelText: 'نص الفزورة')),
                   TextField(controller: _aController, decoration: const InputDecoration(labelText: 'الإجابة الصحيحة')),
@@ -2414,13 +2347,13 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
                       _qController.clear();
                       _aController.clear();
                       _hController.clear();
-                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نشر الفزورة فوراً لجميع اللاعبين! 🚀')));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نشر الفزورة! 🚀')));
                     },
                     icon: const Icon(Icons.publish),
                     label: const Text('نشر الفزورة الآن'),
                   ),
                   const Divider(height: 28),
-                  const Text('3. الفوازير السحابية المنشورة (اضغط للحذف):', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('3. الفوازير المنشورة:', style: TextStyle(fontWeight: FontWeight.bold)),
                   StreamBuilder<QuerySnapshot>(
                     stream: FirebaseFirestore.instance.collection('riddles').snapshots(),
                     builder: (context, snap) {
@@ -2431,10 +2364,7 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
                           return ListTile(
                             title: Text(d['question']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
                             subtitle: Text('${d['category']} • ${d['difficulty'] ?? 'سهل'}'),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.redAccent),
-                              onPressed: () => doc.reference.delete(),
-                            ),
+                            trailing: IconButton(icon: const Icon(Icons.delete, color: Colors.redAccent), onPressed: () => doc.reference.delete()),
                           );
                         }).toList(),
                       );
@@ -2442,27 +2372,7 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
                   ),
                 ],
               ),
-          stream: FirebaseFirestore.instance.collection('riddles').snapshots(),
-                    builder: (context, snap) {
-                      if (!snap.hasData) return const SizedBox();
-                      return Column(
-                        children: snap.data!.docs.map((doc) {
-                          final d = doc.data() as Map<String, dynamic>;
-                          return ListTile(
-                            title: Text(d['question']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-                            subtitle: Text('${d['category']} • ${d['difficulty'] ?? 'سهل'}'),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.redAccent),
-                              onPressed: () => doc.reference.delete(),
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    },
-                  ),
-                ],
-              ),
-              StreamBuilder<QuerySnapshot>(
+            StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance.collection('players').orderBy('level', descending: true).snapshots(),
                 builder: (context, snap) {
                   if (!snap.hasData) return const Center(child: CircularProgressIndicator());
@@ -2493,85 +2403,60 @@ class _AdminCommanderScreenState extends State<AdminCommanderScreen> {
               ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  TextField(controller: _tickerController, decoration: const InputDecoration(labelText: 'نص الشريط الإخباري العلوي 📢')),
+                  TextField(controller: _tickerController, decoration: const InputDecoration(labelText: 'نص الشريط الإخباري 📢')),
                   ElevatedButton(
                     onPressed: () async {
                       await FirebaseFirestore.instance.collection('app_config').doc('settings').set({'news_ticker': _tickerController.text.trim()}, SetOptions(merge: true));
-                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث الشريط الإخباري!')));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم التحديث!')));
                     },
                     child: const Text('تحديث الشريط الإخباري'),
                   ),
                   const SizedBox(height: 12),
-                  TextField(controller: _pinnedChatController, decoration: const InputDecoration(labelText: 'رسالة مثبتة باسم القائد في الدردشة 👑')),
+                  TextField(controller: _pinnedChatController, decoration: const InputDecoration(labelText: 'رسالة مثبتة في الدردشة 👑')),
                   ElevatedButton(
                     onPressed: () async {
                       await FirebaseFirestore.instance.collection('app_config').doc('settings').set({'pinned_chat': _pinnedChatController.text.trim()}, SetOptions(merge: true));
-                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تثبيت رسالة القائد في الدردشة!')));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم التثبيت!')));
                     },
                     child: const Text('نشر الرسالة المثبتة'),
                   ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-                          onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'chat_locked': true}, SetOptions(merge: true)),
-                          child: const Text('إغلاق الدردشة 🔒'),
-                        ),
-                      ),
+                      Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent), onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'chat_locked': true}, SetOptions(merge: true)), child: const Text('إغلاق الدردشة 🔒'))),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                          onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'chat_locked': false}, SetOptions(merge: true)),
-                          child: const Text('فتح الدردشة 🔓'),
-                        ),
-                      ),
+                      Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'chat_locked': false}, SetOptions(merge: true)), child: const Text('فتح الدردشة 🔓'))),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-                          onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'maintenance_mode': true}, SetOptions(merge: true)),
-                          child: const Text('تشغيل وضع الصيانة 🛠️'),
-                        ),
-                      ),
+                      Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'maintenance_mode': true}, SetOptions(merge: true)), child: const Text('تشغيل الصيانة 🛠️'))),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(backgroundColor: Colors.teal),
-                          onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'maintenance_mode': false}, SetOptions(merge: true)),
-                          child: const Text('إيقاف الصيانة ✅'),
-                        ),
-                      ),
+                      Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.teal), onPressed: () => FirebaseFirestore.instance.collection('app_config').doc('settings').set({'maintenance_mode': false}, SetOptions(merge: true)), child: const Text('إيقاف الصيانة ✅'))),
                     ],
                   ),
                   const Divider(height: 24),
-                  TextField(controller: _newPinController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'تغيير الرقم السري للقائد 🔑')),
+                  TextField(controller: _newPinController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'تغيير الرقم السري 🔑')),
                   ElevatedButton(
                     onPressed: () async {
                       final p = _newPinController.text.trim();
                       if (p.length < 4) return;
                       await FirebaseFirestore.instance.collection('app_config').doc('settings').set({'admin_pin': p}, SetOptions(merge: true));
                       _newPinController.clear();
-                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تغيير الرقم السري بنجاح!')));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تغيير الرقم السري!')));
                     },
-                    child: const Text('حفظ الرقم السري الجديد'),
+                    child: const Text('حفظ الرقم السري'),
                   ),
                 ],
               ),
             ],
           ),
-        );
-      
-    
+        ),
+      ),
+    );
   }
 }
-
 const List<Map<String, dynamic>> kidsAnimalsList = [
               
            
